@@ -1,0 +1,116 @@
+# BCI Generative Modeling Configuration
+# Configuration for Bayesian AGB growth prediction
+
+# Data paths
+data:
+  # Root directory containing bci.tree/ and bci.stem/ folders
+  data_root: "../"
+  tree_dir: "bci.tree"
+  stem_dir: "bci.stem"
+  
+  # Optional: path to wood density CSV file
+  # Format: species,wd (wood density in g/cm³)
+  wood_density_file: null
+  
+  # Optional: path to preprocessed CSV files
+  preprocessed_dir: "out"
+  per_tree_panel_file: "per_tree_panel.csv"
+  species_growth_file: "species_growth_unispecies.csv"
+
+# AGB calculation parameters
+agb:
+  # Chave 2014 formula parameters
+  # E: environmental stress index (0 for moist forests like BCI)
+  environmental_stress_index: 0.0
+  
+  # Default wood density when species-specific data unavailable (g/cm³)
+  default_wood_density: 0.6
+  
+  # Enable/disable wood density fallback warnings
+  warn_missing_wd: true
+
+# Species selection
+species:
+  # Target census year for dominance calculation (2015 for BCI)
+  target_census: 8
+  
+  # Minimum number of observations required for modeling
+  min_observations: 200
+  
+  # Selection criteria: "abundance" or "basal_area"
+  selection_criteria: "abundance"
+  
+  # Tie-breaker when abundance is equal: "basal_area" or "abundance"
+  tie_breaker: "basal_area"
+
+# Data quality control
+qc:
+  # Outlier threshold for AGB growth rate (kg/year)
+  outlier_g_agb_kg_yr: 50.0
+  
+  # Status codes to exclude
+  exclude_status_codes: ["D", "DEAD", "M", "MISS", "MISSING"]
+  
+  # QC codes to exclude (measurement issues)
+  exclude_qc_codes: ["B", "BUTTRESS", "G", "GIRTH", "R", "RESPR", "RESPROUT"]
+  
+  # Minimum time interval for growth calculation (years)
+  min_time_interval: 0.5
+  
+  # Maximum time interval for growth calculation (years)
+  max_time_interval: 10.0
+
+# Bayesian model parameters
+model:
+  # Random seed for reproducibility
+  random_seed: 42
+  
+  # MCMC sampling parameters
+  chains: 4
+  draws: 2000
+  tune: 1000
+  
+  # Prior distributions
+  priors:
+    # Beta coefficients (intercept, log_agb, delta_t)
+    beta_scale: 5.0
+    
+    # Error term standard deviation
+    sigma_scale: 5.0
+  
+  # Model complexity options
+  use_spline: false  # Add spline for non-linear effects
+  use_gp: false      # Add Gaussian Process for spatial effects
+  
+  # Spline parameters (if enabled)
+  spline:
+    n_knots: 10
+    degree: 3
+
+# Output settings
+output:
+  # Output directory
+  output_dir: "outputs"
+  
+  # Save model artifacts
+  save_model: true
+  save_trace: true
+  
+  # Generate plots
+  generate_plots: true
+  
+  # Forecast parameters
+  forecast:
+    # Years to forecast ahead
+    forecast_years: 5
+    
+    # Size classes for prediction (DBH in cm)
+    size_classes: [10, 30, 50, 70, 100]
+    
+    # Number of posterior samples for prediction
+    n_posterior_samples: 1000
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
